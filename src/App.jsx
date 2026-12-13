@@ -1,8 +1,18 @@
 import { useState } from "react";
 import { languages } from "../languages";
+import clsx from "clsx";
 
 function App() {
   const [currentWord, setCurrentWord] = useState("react");
+  const [guessedLetters, setGuessedLetters] = useState([]);
+
+  console.log(guessedLetters);
+
+  function storeGuessedLetters(letter) {
+    setGuessedLetters((prev) =>
+      prev.includes(letter) ? prev : [...prev, letter],
+    );
+  }
 
   const letterElements = currentWord.split("").map((letter, index) => (
     <span
@@ -29,8 +39,21 @@ function App() {
   const alphabet = "abcdefghijklmnopqrstuvwxyz";
 
   const keyboardButtons = alphabet.split("").map((letter) => {
+    const isGuessed = guessedLetters.includes(letter);
+    const isCorrect = isGuessed && currentWord.includes(letter);
+    const isWrong = isGuessed && !currentWord.includes(letter);
+    const className = clsx(
+      "h-10 w-10 rounded-sm",
+      isCorrect && "bg-emerald-600",
+      isWrong && "bg-rose-800",
+      !isGuessed && "bg-slate-700",
+    );
     return (
-      <button className="bg-slate-700 h-10 w-10 rounded-sm" key={letter}>
+      <button
+        onClick={() => storeGuessedLetters(letter)}
+        className={className}
+        key={letter}
+      >
         {letter.toUpperCase()}
       </button>
     );
