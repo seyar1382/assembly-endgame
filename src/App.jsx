@@ -3,10 +3,8 @@ import { languages } from "../languages";
 import clsx from "clsx";
 
 function App() {
-  const [currentWord, setCurrentWord] = useState("react");
+  const [currentWord, setCurrentWord] = useState("anonymous");
   const [guessedLetters, setGuessedLetters] = useState([]);
-
-  console.log(guessedLetters);
 
   function storeGuessedLetters(letter) {
     setGuessedLetters((prev) =>
@@ -14,23 +12,41 @@ function App() {
     );
   }
 
+  // derived values
+  const wrongGuessCount = guessedLetters.filter(
+    (letter) => !currentWord.includes(letter),
+  ).length;
+
+  const isGameWon = currentWord
+    .split("")
+    .every((letter) => guessedLetters.includes(letter));
+
+  const isGameLost = wrongGuessCount >= languages.length - 1;
+
+  const isGameOver = isGameLost || isGameWon;
+
+  console.log(wrongGuessCount);
+
   const letterElements = currentWord.split("").map((letter, index) => (
     <span
-      className="py-2.5 px-5 mt-7 border-b-sky-100 border-b bg-slate-800"
+      className="h-12 w-12 flex items-center justify-center mt-7 border-b-sky-100 border-b bg-slate-800"
       key={index}
     >
-      {letter.toUpperCase()}
+      {guessedLetters.includes(letter) ? letter.toUpperCase() : "_"}
     </span>
   ));
 
-  const languagesSpan = languages.map((obj) => {
+  const languagesSpan = languages.map((obj, index) => {
     const styles = {
       backgroundColor: obj.backgroundColor,
       color: obj.color,
     };
+    const isLanguageLost = index < wrongGuessCount;
+
+    const className = clsx("p-1 rounded-sm relative", isLanguageLost && "lost");
 
     return (
-      <span className="p-1 rounded-sm" style={styles} key={obj.name}>
+      <span className={className} style={styles} key={obj.name}>
         {obj.name}
       </span>
     );
@@ -68,20 +84,27 @@ function App() {
           from Assembly!
         </p>
       </header>
+      {/* result section */}
       <section className="bg-emerald-600 flex flex-col p-2.5 px-30 rounded-md mt-5">
         <h2 className="text-[20px] text-slate-100">You win!</h2>
         <p>Well done! 🎉</p>
       </section>
+      {/* languages section */}
       <section className="flex flex-wrap gap-1.5 justify-center items-center mt-5 max-w-130">
         {languagesSpan}
       </section>
+      {/* letters section */}
       <section className="flex gap-0.5">{letterElements}</section>
+      {/* keyboard section */}
       <section className="flex mt-10 gap-1.5 flex-wrap justify-center items-center max-w-130">
         {keyboardButtons}
       </section>
-      <button className="py-2.5 px-10 rounded-md mt-10 bg-cyan-600">
-        New Game
-      </button>
+      {/* new game button */}
+      {isGameOver && (
+        <button className="py-2.5 px-10 rounded-md mt-10 bg-cyan-600">
+          New Game
+        </button>
+      )}
     </main>
   );
 }
