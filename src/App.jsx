@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { languages } from "../languages";
 import clsx from "clsx";
+import Confetti from "react-confetti";
 
 function App() {
   const [currentWord, setCurrentWord] = useState("anonymous");
@@ -75,6 +76,12 @@ function App() {
     );
   });
 
+  const gameStatus = clsx(
+    "flex flex-col py-2.5 px-10 h-20 w-100 rounded-md mt-5",
+    isGameWon && "bg-emerald-600",
+    isGameLost && "bg-rose-700",
+  );
+
   return (
     <main className="bg-slate-900 p-10 text-center flex items-center justify-around flex-col rounded-md min-w-130">
       <header>
@@ -85,9 +92,23 @@ function App() {
         </p>
       </header>
       {/* result section */}
-      <section className="bg-emerald-600 flex flex-col p-2.5 px-30 rounded-md mt-5">
-        <h2 className="text-[20px] text-slate-100">You win!</h2>
-        <p>Well done! 🎉</p>
+      <section className={gameStatus}>
+        {isGameOver ? (
+          isGameWon ? (
+            <>
+              <Confetti />
+              <h2 className="text-[20px] text-slate-100">You win!</h2>
+              <p className="text-[14px]">Well done! 🎉</p>
+            </>
+          ) : (
+            <>
+              <h2 className="text-[20px] text-slate-100">Game Over!</h2>
+              <p className="text-[14px]">
+                You Lose! Better start learning Assembly 😭
+              </p>
+            </>
+          )
+        ) : null}
       </section>
       {/* languages section */}
       <section className="flex flex-wrap gap-1.5 justify-center items-center mt-5 max-w-130">

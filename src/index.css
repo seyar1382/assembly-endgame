@@ -6,6 +6,6 @@ body {
 
 @layer utilities {
   .lost {
-    @apply before:content-['☠️'] before:absolute before:flex before:items-center before:justify-center before:bg-[rgb(0,0,0,0.7)] before:h-full before:w-full before:top-0 before:left-0;
+    @apply before:content-['☠️'] before:absolute before:flex before:items-center before:justify-center before:bg-black/70 before:inset-0;
   }
 }
