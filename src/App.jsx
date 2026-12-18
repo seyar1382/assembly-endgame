@@ -1,8 +1,11 @@
 import { useState } from "react";
 import { languages } from "../languages";
 import clsx from "clsx";
-import Confetti from "react-confetti";
-import { getFarewellText, randomWord } from "../utils";
+import { randomWord } from "../utils";
+import Header from "./components/Header";
+import Languages from "./components/Languages";
+import ScreenReaders from "./components/ScreenReaders";
+import GameStatus from "./components/GameStatus";
 
 function App() {
   const [currentWord, setCurrentWord] = useState(() => randomWord());
@@ -46,22 +49,6 @@ function App() {
     );
   });
 
-  const languagesSpan = languages.map((obj, index) => {
-    const styles = {
-      backgroundColor: obj.backgroundColor,
-      color: obj.color,
-    };
-    const isLanguageLost = index < wrongGuessCount;
-
-    const className = clsx("p-1 rounded-sm relative", isLanguageLost && "lost");
-
-    return (
-      <span className={className} style={styles} key={obj.name}>
-        {obj.name}
-      </span>
-    );
-  });
-
   const alphabet = "abcdefghijklmnopqrstuvwxyz";
 
   const keyboardButtons = alphabet.split("").map((letter) => {
@@ -88,38 +75,6 @@ function App() {
     );
   });
 
-  const gameStatusClass = clsx(
-    "flex flex-col justify-center py-2.5 px-10 h-20 w-100 rounded-md mt-5",
-    isGameWon && "bg-emerald-600",
-    isGameLost && "bg-rose-800",
-    !isGameOver && isLastGuessIncorrect && "bg-slate-700",
-  );
-
-  function gameStatus() {
-    if (!isGameOver && isLastGuessIncorrect) {
-      return <p>{getFarewellText(languages[wrongGuessCount - 1].name)}</p>;
-    }
-    if (isGameWon) {
-      return (
-        <>
-          <Confetti />
-          <h2 className="text-[20px] text-slate-100">You win!</h2>
-          <p className="text-[14px]">Well done! 🎉</p>
-        </>
-      );
-    }
-    if (isGameLost) {
-      return (
-        <>
-          <h2 className="text-[20px] text-slate-100">Game Over!</h2>
-          <p className="text-[14px]">
-            You Lose! Better start learning Assembly 😭
-          </p>
-        </>
-      );
-    }
-  }
-
   function resetGame() {
     setCurrentWord(randomWord());
     setGuessedLetters([]);
@@ -127,41 +82,26 @@ function App() {
 
   return (
     <main className="bg-slate-900 p-10 text-center flex items-center justify-around flex-col rounded-md min-w-130">
-      <header>
-        <h1 className="text-3xl text-slate-50">Assembly Endgame</h1>
-        <p className="text-slate-400 max-w-100">
-          Guess the word within 8 attempts to keep the programming world safe
-          from Assembly!
-        </p>
-      </header>
+      <Header />
       {/* result section */}
-      <section aria-live="polite" role="status" className={gameStatusClass}>
-        {gameStatus()}
-      </section>
+      <GameStatus
+        isGameLost={isGameLost}
+        isGameOver={isGameOver}
+        isGameWon={isGameWon}
+        isLastGuessIncorrect={isLastGuessIncorrect}
+        wrongGuessCount={wrongGuessCount}
+      />
       {/* languages section */}
-      <section className="flex flex-wrap gap-1.5 justify-center items-center mt-5 max-w-130">
-        {languagesSpan}
-      </section>
+      <Languages wrongGuessCount={wrongGuessCount} />
       {/* current word letters section */}
       <section className="flex gap-0.5">{letterElements}</section>
       {/* visually hidden accessibility section */}
-      <section className="sr-only" aria-live="polite" role="status">
-        <p>
-          {currentWord.includes(lastGuessedLetter)
-            ? `Correct! The letter ${lastGuessedLetter} is in the word.`
-            : `Sorry, the letter ${lastGuessedLetter} is not in the word.`}
-          You have {numGuessesLeft} attempts left.
-        </p>
-        <p>
-          Current word:{" "}
-          {currentWord
-            .split("")
-            .map((letter) =>
-              guessedLetters.includes(letter) ? letter + "." : "blank.",
-            )
-            .join(" ")}
-        </p>
-      </section>
+      <ScreenReaders
+        currentWord={currentWord}
+        guessedLetters={guessedLetters}
+        lastGuessedLetter={lastGuessedLetter}
+        numGuessesLeft={numGuessesLeft}
+      />
       {/* keyboard section */}
       <section className="flex mt-10 gap-1.5 flex-wrap justify-center items-center max-w-130">
         {keyboardButtons}
